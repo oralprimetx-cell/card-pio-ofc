@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Oral Prime | Cardápio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-top:#CDBB9B;
+    --bg-bottom:#B7A47E;
+    --card:#302C2E;
+    --card-hi:#403A3C;
+    --cream:#F4EBDA;
+    --cream-dim:#D9CBB2;
+    --ink:#221A10;
+    --copper:#CAB293;
+    --copper-light:#E1D0B4;
+    --accent-text:#905D2D;
+    --sage:#7C9473;
+    font-size:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Montserrat',sans-serif;
+    background:
+      radial-gradient(ellipse 120% 60% at 50% -10%, rgba(255,255,255,.30), transparent 60%),
+      linear-gradient(180deg,var(--bg-top) 0%, var(--bg-bottom) 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:stretch;
+    justify-content:center;
+    color:var(--ink);
+    overflow:hidden;
+    position:fixed;
+    inset:0;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.5;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size:180px 180px;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    background:radial-gradient(ellipse 90% 70% at 50% 8%, transparent 40%, rgba(48,38,20,.10) 100%);
+  }
+
+  .stage{
+    width:100%;
+    max-width:640px;
+    height:100%;
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ---------- shared ---------- */
+  .screen{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    padding:clamp(20px,4vw,40px);
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(12px);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  .screen.active{
+    opacity:1;
+    pointer-events:auto;
+    transform:translateY(0);
+  }
+  .eyebrow{
+    font-family:'Montserrat',sans-serif;
+    font-weight:800;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--ink);
+    opacity:.55;
+  }
+
+  /* ---------- welcome screen ---------- */
+  #welcome{ align-items:center; justify-content:center; text-align:center; }
+  .logo-wrap{
+    width:96px; height:96px;
+    border-radius:50%;
+    background:var(--card);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:22px;
+    position:relative;
+    box-shadow:0 14px 30px -12px rgba(36,27,18,.55);
+  }
+  .logo-wrap svg.mark{ width:74px; height:74px; }
+  .steam{ position:absolute; top:-34px; left:50%; transform:translateX(-50%); width:60px; height:42px; overflow:visible; }
+  .steam path{
+    stroke:var(--card);
+    stroke-width:3;
+    fill:none;
+    stroke-linecap:round;
+    stroke-dasharray:30;
+    stroke-dashoffset:30;
+    opacity:0;
+    animation:steamRise 3.6s ease-in-out infinite;
+  }
+  .steam path:nth-child(2){ animation-delay:.7s; }
+  .steam path:nth-child(3){ animation-delay:1.4s; }
+  @keyframes steamRise{
+    0%{ stroke-dashoffset:30; opacity:0; transform:translateY(6px) scale(.9); }
+    22%{ opacity:.85; }
+    65%{ stroke-dashoffset:0; opacity:.6;}
+    100%{ stroke-dashoffset:0; opacity:0; transform:translateY(-14px) scale(1.15); }
+  }
+  .brand-word{
+    font-family:'Montserrat',sans-serif;
+    font-weight:800;
+    letter-spacing:-.01em;
+    font-size:clamp(1.9rem,5vw,2.6rem);
+    line-height:1;
+    margin:6px 0 2px;
+  }
+  .brand-sub{
+    font-family:'Montserrat',sans-serif;
+    font-style:normal;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:.85rem;
+    color:var(--accent-text);
+    margin-bottom:18px;
+  }
+  .welcome-line{
+    font-size:1rem;
+    color:var(--ink);
+    opacity:.75;
+    max-width:340px;
+    margin-bottom:34px;
+    line-height:1.5;
+  }
+  .name-field{
+    width:100%;
+    max-width:360px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    align-items:stretch;
+  }
+  .name-field label{
+    font-weight:700;
+    font-size:.85rem;
+    text-align:left;
+    padding-left:4px;
+    color:var(--ink);
+    opacity:.7;
+  }
+  .name-field input{
+    font-family:'Montserrat',sans-serif;
+    font-size:1.35rem;
+    padding:16px 18px;
+    border-radius:16px;
+    border:2px solid rgba(36,27,18,.18);
+    background:rgba(255,255,255,.55);
+    color:var(--ink);
+    outline:none;
+    transition:border-color .2s ease, background .2s ease;
+  }
+  .name-field input::placeholder{ color:rgba(34,26,16,.4); }
+  .name-field input:focus{
+    border-color:var(--copper);
+    background:rgba(255,255,255,.85);
+  }
+  .btn-primary{
+    margin-top:22px;
+    width:100%;
+    max-width:360px;
+    background:var(--card);
+    color:var(--cream);
+    border:none;
+    border-radius:18px;
+    padding:17px 20px;
+    font-family:'Montserrat',sans-serif;
+    font-weight:700;
+    font-size:1.02rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    cursor:pointer;
+    box-shadow:0 14px 26px -14px rgba(36,27,18,.6);
+    transition:transform .15s ease, box-shadow .15s ease, opacity .2s ease;
+  }
+  .btn-primary:active{ transform:scale(.97); }
+  .btn-primary:disabled{ opacity:.4; box-shadow:none; }
+  .btn-primary svg{ width:18px; height:18px; }
+
+  /* ---------- drinks / side screens (shared header) ---------- */
+  .menu-header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    margin-bottom:18px;
+    flex-shrink:0;
+  }
+  .greet{
+    font-family:'Montserrat',sans-serif;
+    font-weight:600;
+    font-size:clamp(1.3rem,4vw,1.7rem);
+  }
+  .greet em{ color:var(--accent-text); font-style:normal; font-weight:800; }
+  .menu-sub{ font-size:.85rem; opacity:.65; margin-top:4px; max-width:280px; }
+  .end-link, .back-link{
+    background:none;border:none;
+    font-family:'Montserrat',sans-serif;
+    font-weight:700;
+    font-size:.78rem;
+    letter-spacing:.03em;
+    color:var(--ink);
+    opacity:.55;
+    text-decoration:underline;
+    cursor:pointer;
+    padding:6px;
+    white-space:nowrap;
+  }
+  .header-links{ display:flex; gap:4px; align-items:center; flex-shrink:0; }
+
+  .grid{
+    flex:1;
+    overflow-y:auto;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    padding-bottom:24px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .item-card{
+    background:var(--card);
+    border-radius:20px;
+    padding:18px 14px 16px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:10px;
+    border:2px solid transparent;
+    cursor:pointer;
+    position:relative;
+    overflow:hidden;
+    min-height:150px;
+    justify-content:center;
+    transition:transform .15s ease, border-color .2s ease, background .2s ease;
+  }
+  .item-card:active{ transform:scale(.96); }
+  .item-card.selected{
+    border-color:var(--copper);
+    background:var(--card-hi);
+  }
+  .item-card svg{ width:52px; height:52px; flex-shrink:0; }
+  .item-card span{
+    font-family:'Montserrat',sans-serif;
+    font-weight:600;
+    font-size:1.02rem;
+    color:var(--cream);
+    line-height:1.15;
+  }
+  .item-card .check-badge{
+    position:absolute; top:10px; right:10px;
+    width:26px; height:26px;
+    border-radius:50%;
+    background:var(--copper);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;
+    transform:scale(.6);
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .item-card.selected .check-badge{ opacity:1; transform:scale(1); }
+  .item-card .check-badge svg{ width:14px;height:14px; }
+
+  /* ---------- side (doce/salgado) screen ---------- */
+  #side{ justify-content:flex-start; }
+  .side-title{
+    font-family:'Montserrat',sans-serif;
+    font-weight:800;
+    font-size:clamp(1.5rem,4.5vw,1.9rem);
+    margin:2px 0 6px;
+  }
+  .side-grid{
+    flex:1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    align-items:stretch;
+    margin-top:18px;
+  }
+  .side-card{
+    background:var(--card);
+    border-radius:24px;
+    border:2px solid transparent;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    cursor:pointer;
+    transition:transform .15s ease;
+  }
+  .side-card:active{ transform:scale(.96); }
+  .side-card svg{ width:76px; height:76px; }
+  .side-card span{
+    font-family:'Montserrat',sans-serif;
+    font-weight:800;
+    font-size:1.2rem;
+    color:var(--cream);
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:absolute;
+    left:50%;
+    bottom:22px;
+    transform:translate(-50%,20px);
+    background:var(--card);
+    color:var(--cream);
+    padding:14px 20px;
+    border-radius:16px;
+    font-weight:700;
+    font-size:.92rem;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+    box-shadow:0 16px 30px -12px rgba(0,0,0,.45);
+    max-width:88%;
+    z-index:20;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .toast svg{ width:18px;height:18px; flex-shrink:0; color:var(--sage); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- WELCOME / NAME SCREEN -->
+  <section id="welcome" class="screen active">
+    <div class="logo-wrap">
+      <svg class="steam" viewBox="0 0 60 42">
+        <path d="M18 40C18 40 9 30 18 20C27 10 18 2 18 2"/>
+        <path d="M32 40C32 40 23 30 32 20C41 10 32 2 32 2"/>
+        <path d="M46 40C46 40 37 30 46 20C55 10 46 2 46 2"/>
+      </svg>
+      <svg class="mark" viewBox="0 0 375 375.000001" fill="none">
+        <path fill="var(--copper)" fill-rule="evenodd" d="M 176.992188 49.394531 C 137.480469 52.546875 102.246094 71.605469 77.613281 103.148438 C 74.804688 106.746094 69.632812 114.503906 67.191406 118.785156 C 56.988281 136.660156 50.875 156.863281 49.355469 177.722656 C 48.964844 183.078125 49.183594 196.789062 49.742188 201.691406 C 50.945312 212.339844 52.847656 221.222656 55.9375 230.613281 L 57.347656 234.90625 L 129.582031 234.90625 L 129.582031 313.253906 L 133.082031 314.726562 C 146.882812 320.53125 159.722656 323.75 175.070312 325.253906 C 180.34375 325.769531 193.972656 325.847656 198.773438 325.386719 C 210.726562 324.246094 219.675781 322.4375 230.121094 319.050781 C 259.996094 309.371094 285.691406 289.742188 303.207031 263.222656 C 316.519531 243.0625 324.683594 217.988281 325.566406 194.546875 C 325.746094 189.8125 325.753906 189.75 325.894531 192.367188 C 325.972656 193.847656 326.035156 191.425781 326.03125 186.984375 C 326.03125 181.699219 325.980469 180.195312 325.890625 182.628906 L 325.75 186.34375 L 325.570312 181.089844 C 324.738281 156.890625 316.886719 132.542969 303.160156 111.570312 C 286.117188 85.535156 260.359375 65.765625 230.753906 56.003906 C 221.042969 52.804688 212.457031 50.960938 201.59375 49.742188 C 197.203125 49.25 181.554688 49.027344 176.992188 49.394531 M 178.273438 63.992188 C 169.582031 64.808594 164.320312 65.65625 157.640625 67.308594 C 137.292969 72.347656 118.703125 82.4375 102.949219 97 C 97.464844 102.074219 90.546875 110.0625 85.804688 116.796875 C 82.714844 121.1875 79.105469 127.3125 76.539062 132.53125 C 65.644531 154.65625 61.625 178.917969 64.773438 203.515625 C 65.296875 207.570312 66.625 214.648438 67.523438 218.121094 L 67.984375 219.914062 L 98.785156 219.980469 L 129.582031 220.046875 L 129.582031 131.105469 L 170.007812 131.195312 C 213.738281 131.292969 210.769531 131.203125 216.375 132.636719 C 225.664062 135.015625 234.246094 140.054688 240.960938 147.078125 C 248.359375 154.816406 252.988281 164.070312 254.773438 174.683594 C 255.335938 178.03125 255.550781 185.472656 255.175781 188.648438 C 253.773438 200.558594 248.703125 211.039062 240.230469 219.542969 C 232.25 227.554688 222.773438 232.351562 211.074219 234.304688 C 208.632812 234.710938 205.417969 234.761719 176.285156 234.839844 L 144.1875 234.929688 L 144.253906 269.160156 L 144.316406 303.390625 L 146.367188 304.121094 C 154.453125 307.015625 162.875 308.972656 172.890625 310.285156 C 176.902344 310.8125 178.429688 310.875 187.371094 310.878906 C 198.054688 310.882812 200.480469 310.707031 208.640625 309.34375 C 218.269531 307.742188 229.347656 304.300781 238.75 300 C 267.742188 286.734375 290.765625 262.523438 302.386719 233.085938 C 306.511719 222.628906 309.03125 212.5625 310.421875 200.953125 C 311.078125 195.460938 311.078125 179.585938 310.417969 174.042969 C 308.617188 158.898438 304.832031 145.898438 298.445312 132.90625 C 292.289062 120.378906 285.027344 110.25 275.019531 100.21875 C 264.59375 89.761719 254.796875 82.710938 241.953125 76.410156 C 228.652344 69.886719 216.296875 66.253906 201.335938 64.46875 C 196.273438 63.867188 182.617188 63.582031 178.273438 63.992188 M 144.191406 182.882812 L 144.191406 220.058594 L 176.671875 219.976562 L 209.152344 219.898438 L 211.871094 219.222656 C 226.398438 215.617188 236.953125 204.769531 240.078125 190.238281 C 240.8125 186.8125 240.867188 180.152344 240.191406 176.496094 C 238.761719 168.78125 235.363281 162.328125 229.785156 156.734375 C 224.261719 151.195312 218.078125 147.894531 210.304688 146.332031 C 208.335938 145.933594 205.082031 145.882812 176.160156 145.800781 L 144.191406 145.707031 Z M 144.191406 182.882812" />
+      </svg>
+    </div>
+    <p class="eyebrow">Oral Prime</p>
+    <h1 class="brand-word">Cardápio</h1>
+    <p class="brand-sub">de cortesia</p>
+    <p class="welcome-line">Enquanto você espera, escolha algo gostoso. É só dizer seu nome e tocar no que quiser.</p>
+    <div class="name-field">
+      <label for="nameInput">Como você se chama?</label>
+      <input id="nameInput" type="text" placeholder="Digite seu nome" autocomplete="off" maxlength="40">
+    </div>
+    <button class="btn-primary" id="goToMenuBtn" disabled>
+      Ver cardápio
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </button>
+  </section>
+
+  <!-- DRINKS SCREEN -->
+  <section id="drinks" class="screen">
+    <div class="menu-header">
+      <div>
+        <p class="eyebrow">Oral Prime</p>
+        <h2 class="greet">Oi, <em id="greetName">você</em></h2>
+        <p class="menu-sub">Escolha sua bebida.</p>
+      </div>
+      <div class="header-links">
+        <button class="end-link" id="endBtn">encerrar</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- SIDE (DOCE/SALGADO) SCREEN -->
+  <section id="side" class="screen">
+    <div class="menu-header">
+      <div>
+        <p class="eyebrow">Oral Prime</p>
+        <h2 class="side-title">Doce ou salgado?</h2>
+        <p class="menu-sub">Pra acompanhar sua bebida.</p>
+      </div>
+      <div class="header-links">
+        <button class="back-link" id="backBtn">voltar</button>
+        <button class="end-link" id="endBtn2">encerrar</button>
+      </div>
+    </div>
+    <div class="side-grid" id="sideGrid"></div>
+  </section>
+
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    <span id="toastText"></span>
+  </div>
+
+</div>
+
+<script>
+/* ======================= CONFIGURAÇÃO ======================= */
+// Número de WhatsApp da clínica (55 + DDD + número, só dígitos).
+const WHATSAPP_NUMBER = "5573998085586";
+
+// Opções de bebida — pode adicionar, remover ou renomear livremente.
+const DRINKS = [
+  { name: "Água sem gás",  icon: "bottle"  },
+  { name: "Água de coco",  icon: "coco"    },
+  { name: "Suco",          icon: "juice"   },
+  { name: "Café",          icon: "coffee"  },
+  { name: "Café em cápsula", icon: "capsule" },
+  { name: "Chá em sachê",  icon: "tea"     },
+];
+
+// Opções de acompanhamento — categorias genéricas (sem citar o item exato).
+const SIDES = [
+  { name: "Doce",    icon: "sweet"  },
+  { name: "Salgado", icon: "salty"  },
+];
+
+// Tempo de inatividade (ms) até resetar o cardápio para o próximo paciente.
+const IDLE_RESET_MS = 90000;
+/* =============================================================== */
+
+const ICONS = {
+  bottle: `<path d="M26 8h12v6l4 6v30a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V20l4-6V8Z"/><path d="M24 26h16" stroke-dasharray="3 4"/><path d="M22 8h20"/>`,
+  coco: `<path d="M32 14c9 0 15 8 15 18s-6 18-15 18-15-8-15-18 6-18 15-18Z"/><circle cx="27" cy="24" r="1.6" fill="var(--cream)" stroke="none"/><circle cx="33" cy="21" r="1.6" fill="var(--cream)" stroke="none"/><circle cx="37" cy="26" r="1.6" fill="var(--cream)" stroke="none"/><path d="M38 18 46 8M46 8h6M46 8v6" stroke-linecap="round"/>`,
+  juice: `<path d="M21 15h22l-3 34a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4L21 15Z"/><path d="M21 15h22" stroke-linecap="round"/><path d="M37 11 46-1" stroke-linecap="round"/><path d="M18 20c3 2 3-2 6 0"/>`,
+  capsule: `<ellipse cx="32" cy="14" rx="9" ry="5"/><path d="M23 14v8a9 5 0 0 0 18 0v-8"/><path d="M18 44h28l-3 6a6 6 0 0 1-5.3 3.2H26.3A6 6 0 0 1 21 50l-3-6Z"/><path d="M22 44v-6h20v6"/>`,
+  coffee: `<path d="M18 20h28l-3 22a6 6 0 0 1-6 5.2H27a6 6 0 0 1-6-5.2L18 20Z"/><path d="M46 24c5 0 8 3 8 7s-3 7-8 7"/><path d="M24 10l16 6-16 4Z"/>`,
+  tea: `<path d="M12 26h32l-2 10a12 12 0 0 1-12 10h-4a12 12 0 0 1-12-10L12 26Z"/><path d="M44 28c6 0 9 4 9 8s-4 7-9 7"/><path d="M28 10c0 4-4 4-4 8M36 10c0 4-4 4-4 8" stroke-linecap="round"/>`,
+  sweet: `<path d="M20 32c0-6.6 5.4-12 12-12s12 5.4 12 12-5.4 12-12 12-12-5.4-12-12Z"/><path d="M20 32l-9-7v14l9-7Z"/><path d="M44 32l9-7v14l-9-7Z"/>`,
+  salty: `<path d="M22 25h20l-2.5-9h-15L22 25Z"/><path d="M24 25h16v26a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4V25Z"/><circle cx="28.5" cy="20.5" r="1.3" fill="var(--cream)" stroke="none"/><circle cx="32" cy="18.5" r="1.3" fill="var(--cream)" stroke="none"/><circle cx="35.5" cy="20.5" r="1.3" fill="var(--cream)" stroke="none"/>`,
+};
+
+function svgIcon(key){
+  return `<svg viewBox="0 0 64 64" fill="none" stroke="var(--cream)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${ICONS[key] || ""}</svg>`;
+}
+
+const welcomeScreen = document.getElementById('welcome');
+const drinksScreen = document.getElementById('drinks');
+const sideScreen = document.getElementById('side');
+const nameInput = document.getElementById('nameInput');
+const goBtn = document.getElementById('goToMenuBtn');
+const greetName = document.getElementById('greetName');
+const grid = document.getElementById('grid');
+const sideGrid = document.getElementById('sideGrid');
+const endBtn = document.getElementById('endBtn');
+const endBtn2 = document.getElementById('endBtn2');
+const backBtn = document.getElementById('backBtn');
+const toast = document.getElementById('toast');
+const toastText = document.getElementById('toastText');
+
+let currentName = "";
+let chosenDrink = "";
+let idleTimer = null;
+
+nameInput.addEventListener('input', () => {
+  goBtn.disabled = nameInput.value.trim().length === 0;
+});
+nameInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && !goBtn.disabled) goToDrinks();
+});
+goBtn.addEventListener('click', goToDrinks);
+endBtn.addEventListener('click', resetToWelcome);
+endBtn2.addEventListener('click', resetToWelcome);
+backBtn.addEventListener('click', () => { showScreen(drinksScreen); armIdleTimer(); });
+
+function goToDrinks(){
+  currentName = nameInput.value.trim();
+  if(!currentName) return;
+  greetName.textContent = currentName;
+  showScreen(drinksScreen);
+  armIdleTimer();
+}
+
+function resetToWelcome(){
+  currentName = "";
+  chosenDrink = "";
+  nameInput.value = "";
+  goBtn.disabled = true;
+  showScreen(welcomeScreen);
+  clearTimeout(idleTimer);
+  setTimeout(() => nameInput.focus(), 500);
+}
+
+function showScreen(el){
+  [welcomeScreen, drinksScreen, sideScreen].forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function armIdleTimer(){
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(resetToWelcome, IDLE_RESET_MS);
+}
+
+function buildGrid(){
+  grid.innerHTML = "";
+  DRINKS.forEach((item) => {
+    const card = document.createElement('button');
+    card.className = 'item-card';
+    card.innerHTML = `${svgIcon(item.icon)}<span>${item.name}</span>`;
+    card.addEventListener('click', () => pickDrink(item.name, card));
+    grid.appendChild(card);
+  });
+}
+
+function buildSideGrid(){
+  sideGrid.innerHTML = "";
+  SIDES.forEach((item) => {
+    const card = document.createElement('button');
+    card.className = 'side-card';
+    card.innerHTML = `${svgIcon(item.icon)}<span>${item.name}</span>`;
+    card.addEventListener('click', () => sendOrder(item.name));
+    sideGrid.appendChild(card);
+  });
+}
+
+function pickDrink(name, card){
+  armIdleTimer();
+  chosenDrink = name;
+  card.classList.add('selected');
+  setTimeout(() => {
+    card.classList.remove('selected');
+    showScreen(sideScreen);
+  }, 220);
+}
+
+function sendOrder(sideName){
+  armIdleTimer();
+  const msg = `Olá! Sou ${currentName} e gostaria de pedir: ${chosenDrink}, com acompanhamento ${sideName.toLowerCase()} 🙂`;
+  const link = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.open(link, '_blank');
+  showToast(`Pedido enviado, ${currentName}! ✓`);
+  chosenDrink = "";
+  setTimeout(() => showScreen(drinksScreen), 260);
+}
+
+function showToast(msg){
+  toastText.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+buildGrid();
+buildSideGrid();
+</script>
+</body>
+</html>
